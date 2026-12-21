@@ -57,7 +57,7 @@ header .brand{gap:12px}
 <section id="workspace" class="hidden"><button class="btn ghost back" id="back" type="button" onclick="event.preventDefault();document.getElementById('workspace').classList.add('hidden');document.getElementById('home').classList.remove('hidden');document.getElementById('modules').classList.add('hidden');document.getElementById('modules').classList.remove('drawer-visible');document.getElementById('drawerBackdrop').classList.remove('visible');document.body.style.overflow='';window.scrollTo(0,0)">← Regresar al inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg63"></script>
 <script>
-// EMEG v62: diagnóstico temprano, independiente del script principal.
+// EMEG v64: diagnóstico temprano y confirmación de arranque de la aplicación.
 (function(){
   function show(msg){
     const state=document.getElementById('cloudstate');
@@ -68,8 +68,8 @@ header .brand{gap:12px}
   window.addEventListener('error',function(e){show('Error JavaScript: '+(e.message||'error desconocido')+' · línea '+(e.lineno||'?'));});
   window.addEventListener('unhandledrejection',function(e){const r=e.reason;show('Error no controlado: '+(r&&(r.code||r.message)||String(r||'desconocido')));});
   document.addEventListener('click',function(e){const b=e.target&&e.target.closest?e.target.closest('#retryCloud'):null;if(b)show('El toque llegó al botón. Esperando respuesta de Firebase…');},true);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>show('Diagnóstico v62 cargado; esperando inicio de la aplicación.'));
-  else show('Diagnóstico v62 cargado; esperando inicio de la aplicación.');
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>show('Diagnóstico v64 cargado; esperando inicio de la aplicación.'));
+  else show('Diagnóstico v64 cargado; esperando inicio de la aplicación.');
 })();
 </script>
 <script>
@@ -351,4 +351,6 @@ try{setNet();cloudMessage('Iniciando conexión con Firebase…');connectCloud()}
 try{updateStats()}catch(err){console.warn('Error al actualizar indicadores:',err)}
 try{updateDashboard()}catch(err){console.warn('Error al actualizar dashboard:',err)}
 try{checkTaskReminders();setInterval(checkTaskReminders,60000)}catch(err){console.warn('Error en recordatorios:',err)}
+window.__EMEG_APP_STARTED__=true;
+cloudMessage('Aplicación iniciada. Comprobando conexión con Firebase…','Iniciada');
 </script></body></html>
