@@ -55,7 +55,7 @@ header .brand{gap:12px}
 <button class="tile" data-page="history"><span class="ico">🗂️</span><b>Historial</b><small>Consulta de registros</small></button><button class="tile" data-page="scrap"><span class="ico">♻️</span><b>Calculadora de Scrap</b><small>Presupuesto semanal y disposición</small></button><button class="tile" data-page="execution"><span class="ico">🦺</span><b>Ejecución de Técnicos</b><small>Inspección diaria e historial individual</small></button><button class="tile" data-page="maintenance"><span class="ico">🛠️</span><b>Control de mantenimiento</b><small>Recorridos y hallazgos individuales</small></button><button class="tile" data-page="audits"><span class="ico">📝</span><b>Auditorías 5S y Ambiental</b><small>Asignación diaria y evaluación</small></button><button class="tile" data-page="employees"><span class="ico">👷</span><b>Empleados</b><small>Catálogo y PX</small></button><button class="tile" data-page="paros"><span class="ico">⏱️</span><b>Paros</b><small>Registro y duración de paros</small></button><button class="tile" data-page="agenda"><span class="ico">🗓️</span><b>Agenda y actividades</b><small>Tareas futuras y recordatorios</small></button><button class="tile" data-page="reports"><span class="ico">📑</span><b>Generador de reportes</b><small>Combina módulos en PDF o Excel</small></button><button class="tile" data-page="accidents"><span class="ico">🦺</span><b>Días sin accidentes · EFICIENTES</b><small>Contador y registro de lesiones</small></button><button class="tile" data-page="securityAssistant"><span class="ico">🤖</span><b>Asistente inteligente de seguridad</b><small>Análisis de riesgos y acciones recomendadas</small></button>
 </div><div class="panel"><h2>Sincronización</h2><div class="row"><div class="stat"><strong id="localcount">0</strong><span class="muted">Registros en este dispositivo</span></div><div class="stat"><strong id="cloudstate">Pendiente</strong><span class="muted">Estado de nube</span><span id="clouderror" class="muted" style="font-size:12px;display:block;overflow-wrap:anywhere"></span><button class="btn ghost" id="retryCloud" type="button">Reintentar conexión</button></div></div><div class="syncbox"><div class="field"><label>Código de espacio compartido</label><input id="room" value="EDWWORK-ENSAMBLE" autocomplete="off"></div><div class="row"><button class="btn" id="saveRoom">Guardar espacio</button><button class="btn ghost" id="exportData" type="button">Descargar respaldo</button><label class="btn ghost" for="importData">Restaurar respaldo</label><input id="importData" type="file" accept="application/json,.json" hidden></div><p class="muted">Los registros se guardan primero en este dispositivo. La sincronización en la nube requiere que Firebase esté habilitado y sus reglas estén configuradas de forma segura.</p></div></div></section>
 <section id="workspace" class="hidden"><button class="btn ghost back" id="back" type="button" onclick="event.preventDefault();document.getElementById('workspace').classList.add('hidden');document.getElementById('home').classList.remove('hidden');document.getElementById('modules').classList.add('hidden');document.getElementById('modules').classList.remove('drawer-visible');document.getElementById('drawerBackdrop').classList.remove('visible');document.body.style.overflow='';window.scrollTo(0,0)">← Regresar al inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg62"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg62"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg62"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg63"></script>
 <script>
 // EMEG v62: diagnóstico temprano, independiente del script principal.
 (function(){
@@ -271,47 +271,65 @@ document.addEventListener('click',function(ev){
 },true);
 document.getElementById('back').type='button';
 document.getElementById('back').onclick=returnToDashboard;
-function cloudMessage(message){
+function cloudMessage(message,stateText){
   const el=document.getElementById('clouderror');
-  if(el){el.textContent=message||'';el.style.display='block';el.style.fontWeight='700';el.style.marginTop='8px';}
+  if(el){el.textContent=message||'';el.style.display=message?'block':'none';el.style.fontWeight='700';el.style.marginTop='8px';}
   const state=document.getElementById('cloudstate');
-  if(state && message) state.textContent='Revisando…';
+  if(state && stateText) state.textContent=stateText;
 }
-function connectCloud(){
-  cloudReady=false;setNet();cloudMessage('Iniciando diagnóstico de Firebase…');
-  if(!navigator.onLine){cloudMessage('ERROR: el dispositivo no tiene conexión a internet.');return;}
-  if(!window.firebase){cloudMessage('ERROR: no cargó Firebase App SDK. Comprueba acceso a www.gstatic.com.');return;}
-  if(!firebase.auth || !firebase.database){cloudMessage('ERROR: Firebase cargó incompleto; falta Auth o Realtime Database.');return;}
-  cloudMessage('Firebase cargado. Iniciando autenticación…');
+let cloudAttempt=0;
+function withCloudTimeout(promise,label,ms=12000){
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Tiempo agotado ('+label+'): Firebase no respondió en '+(ms/1000)+' segundos.')),ms);
+    Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+  });
+}
+async function connectCloud(){
+  const attempt=++cloudAttempt;
+  cloudReady=false;db=null;setNet();
+  cloudMessage('Preparando conexión con Firebase…','Conectando…');
+  if(!navigator.onLine){cloudMessage('ERROR: el dispositivo no tiene conexión a internet.','Sin internet');return;}
+  if(!window.firebase){cloudMessage('ERROR: no cargó Firebase App SDK. Comprueba acceso a www.gstatic.com.','Error');return;}
+  if(!firebase.auth || !firebase.database){cloudMessage('ERROR: Firebase cargó incompleto; falta Auth o Realtime Database.','Error');return;}
   try{
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-    firebase.auth().signInAnonymously().then(()=>{
-      db=firebase.database().ref('rooms/'+room+'/records');
-      cloudReady=true;setNet();cloudMessage('Autenticación correcta. Comprobando acceso a la base de datos…');
-      db.on('value',snap=>{
-        let remote=snap.val();
-        if(remote){
-          const merged=mergeRecords(data,remote),changed=JSON.stringify(merged)!==JSON.stringify(data);
-          remoteApplying=true;data=merged;localStorage.setItem(KEY,JSON.stringify(data));remoteApplying=false;
-          updateStats();updateDashboard();if(page)show(page);if(changed)syncAll();
-        }
-        cloudMessage('Conectado · espacio '+room);
-      },err=>{
-        cloudReady=false;setNet();cloudMessage('Error de lectura de Realtime Database: '+(err.code||err.message||'permiso denegado'));
-      });
-      syncAll();
-    }).catch(err=>{
-      cloudReady=false;setNet();cloudMessage('Error de autenticación Firebase: '+(err.code||err.message||'desconocido'));
-      console.warn('Firebase auth:',err);
+    cloudMessage('Firebase está cargado. Esperando autenticación anónima…','Autenticando…');
+    const user=await withCloudTimeout(firebase.auth().signInAnonymously(),'autenticación',12000);
+    if(attempt!==cloudAttempt)return;
+    if(!user||!user.user){throw new Error('Firebase no devolvió un usuario autenticado.');}
+    const ref=firebase.database().ref('rooms/'+room+'/records');
+    db=ref;
+    cloudMessage('Autenticación correcta. Comprobando lectura de '+room+'…','Probando base de datos…');
+    await withCloudTimeout(ref.once('value'),'lectura de Realtime Database',12000);
+    if(attempt!==cloudAttempt)return;
+    cloudReady=true;setNet();
+    cloudMessage('Conexión confirmada. Espacio: '+room+'.','Conectada');
+    ref.off('value');
+    ref.on('value',snap=>{
+      if(attempt!==cloudAttempt)return;
+      let remote=snap.val();
+      if(remote){
+        const merged=mergeRecords(data,remote),changed=JSON.stringify(merged)!==JSON.stringify(data);
+        remoteApplying=true;data=merged;localStorage.setItem(KEY,JSON.stringify(data));remoteApplying=false;
+        updateStats();updateDashboard();if(page)show(page);if(changed)syncAll();
+      }
+      cloudMessage('Conectado y escuchando cambios · '+room,'Conectada');
+    },err=>{
+      if(attempt!==cloudAttempt)return;
+      cloudReady=false;setNet();cloudMessage('Error de lectura de Realtime Database: '+(err.code||err.message||'permiso denegado'),'Error de lectura');
     });
+    syncAll();
   }catch(err){
-    cloudReady=false;setNet();cloudMessage('Error al iniciar Firebase: '+(err.code||err.message||'desconocido'));
-    console.warn(err);
+    if(attempt!==cloudAttempt)return;
+    cloudReady=false;db=null;setNet();
+    const detail=(err&& (err.code||err.message))||String(err)||'desconocido';
+    cloudMessage('ERROR DE CONEXIÓN: '+detail,'Error de conexión');
+    console.warn('EMEG Firebase connection:',err);
   }
 }
 document.getElementById('retryCloud').addEventListener('click',function(ev){
   ev.preventDefault();ev.stopPropagation();
-  cloudMessage('Botón ejecutado. Probando conexión con Firebase…');
+  cloudMessage('Solicitud recibida. Iniciando una nueva prueba…','Conectando…');
   connectCloud();
 });
 document.getElementById('saveRoom').addEventListener('click',function(ev){
