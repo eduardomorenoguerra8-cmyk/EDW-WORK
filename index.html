@@ -54,7 +54,7 @@ header .brand{gap:12px}
 <button class="tile" data-page="tracking"><span class="ico">🛠️</span><b>Seguimiento</b><small>Pendientes y responsables</small></button>
 <button class="tile" data-page="history"><span class="ico">🗂️</span><b>Historial</b><small>Consulta de registros</small></button><button class="tile" data-page="scrap"><span class="ico">♻️</span><b>Calculadora de Scrap</b><small>Presupuesto semanal y disposición</small></button><button class="tile" data-page="execution"><span class="ico">🦺</span><b>Ejecución de Técnicos</b><small>Inspección diaria e historial individual</small></button><button class="tile" data-page="maintenance"><span class="ico">🛠️</span><b>Control de mantenimiento</b><small>Recorridos y hallazgos individuales</small></button><button class="tile" data-page="audits"><span class="ico">📝</span><b>Auditorías 5S y Ambiental</b><small>Asignación diaria y evaluación</small></button><button class="tile" data-page="employees"><span class="ico">👷</span><b>Empleados</b><small>Catálogo y PX</small></button><button class="tile" data-page="paros"><span class="ico">⏱️</span><b>Paros</b><small>Registro y duración de paros</small></button><button class="tile" data-page="agenda"><span class="ico">🗓️</span><b>Agenda y actividades</b><small>Tareas futuras y recordatorios</small></button><button class="tile" data-page="reports"><span class="ico">📑</span><b>Generador de reportes</b><small>Combina módulos en PDF o Excel</small></button><button class="tile" data-page="accidents"><span class="ico">🦺</span><b>Días sin accidentes · EFICIENTES</b><small>Contador y registro de lesiones</small></button><button class="tile" data-page="securityAssistant"><span class="ico">🤖</span><b>Asistente inteligente de seguridad</b><small>Análisis de riesgos y acciones recomendadas</small></button>
 </div><div class="panel"><h2>Sincronización</h2><div class="row"><div class="stat"><strong id="localcount">0</strong><span class="muted">Registros en este dispositivo</span></div><div class="stat"><strong id="cloudstate">Pendiente</strong><span class="muted">Estado de nube</span></div></div><div class="syncbox"><div class="field"><label>Código de espacio compartido</label><input id="room" value="EDWWORK-ENSAMBLE" autocomplete="off"></div><div class="row"><button class="btn" id="saveRoom">Guardar espacio</button><button class="btn ghost" id="exportData" type="button">Descargar respaldo</button><label class="btn ghost" for="importData">Restaurar respaldo</label><input id="importData" type="file" accept="application/json,.json" hidden></div><p class="muted">Los registros se guardan primero en este dispositivo. La sincronización en la nube requiere que Firebase esté habilitado y sus reglas estén configuradas de forma segura.</p></div></div></section>
-<section id="workspace" class="hidden"><button class="btn ghost back" id="back">← Inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
+<section id="workspace" class="hidden"><button class="btn ghost back" id="back" type="button" style="position:relative;z-index:20;display:inline-flex;align-items:center;gap:8px;cursor:pointer;pointer-events:auto">← Regresar al inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBntgIqZi2Z3th7viLPPNBaVC-4QBK6NhU",authDomain:"calculadora-10fc7.firebaseapp.com",databaseURL:"https://calculadora-10fc7-default-rtdb.firebaseio.com",projectId:"calculadora-10fc7",storageBucket:"calculadora-10fc7.firebasestorage.app",messagingSenderId:"289351037268",appId:"1:289351037268:web:a2d3be78f3f121b63b18c1"};
@@ -233,7 +233,28 @@ document.getElementById('menuToggle').onclick=openModuleMenu;
 document.getElementById('drawerBackdrop').onclick=closeModuleMenu;
 document.getElementById('openModules').onclick=openModuleMenu;
 document.getElementById('modulesBack').onclick=closeModuleMenu;
-document.getElementById('back').onclick=()=>{document.getElementById('workspace').classList.add('hidden');document.getElementById('home').classList.remove('hidden');closeModuleMenu();window.scrollTo({top:0,behavior:'instant'});updateStats();updateDashboard();};
+function returnToDashboard(ev){
+  if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}
+  closeModuleMenu();
+  const workspace=document.getElementById('workspace');
+  const home=document.getElementById('home');
+  const modules=document.getElementById('modules');
+  if(workspace)workspace.classList.add('hidden');
+  if(modules){modules.classList.remove('drawer-visible');modules.classList.add('hidden');}
+  if(home)home.classList.remove('hidden');
+  page=null;
+  document.body.style.overflow='';
+  window.scrollTo(0,0);
+  try{updateStats();}catch(err){console.warn('No se pudieron actualizar los indicadores:',err)}
+  try{updateDashboard();}catch(err){console.warn('No se pudo actualizar el dashboard:',err)}
+  return false;
+}
+document.addEventListener('click',function(ev){
+  const target=ev.target&&ev.target.closest?ev.target.closest('#back'):null;
+  if(target)return returnToDashboard(ev);
+},true);
+document.getElementById('back').type='button';
+document.getElementById('back').onclick=returnToDashboard;
 document.getElementById('saveRoom').onclick=()=>{room=document.getElementById('room').value.trim().replace(/[^a-zA-Z0-9_-]/g,'-').toUpperCase();if(!room)return alert('Escribe un código');localStorage.setItem(ROOMKEY,room);if(db)connectCloud();alert('Espacio guardado: '+room)};
 function connectCloud(){if(!navigator.onLine||!window.firebase)return;try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebase.auth().signInAnonymously().then(()=>{db=firebase.database().ref('rooms/'+room+'/records');cloudReady=true;setNet();document.getElementById('cloudstate').textContent='Conectada';db.on('value',snap=>{let remote=snap.val();if(!remote)return;const merged=mergeRecords(data,remote);const changed=JSON.stringify(merged)!==JSON.stringify(data);remoteApplying=true;data=merged;localStorage.setItem(KEY,JSON.stringify(data));remoteApplying=false;updateStats();updateDashboard();if(page)show(page);if(changed)syncAll()});syncAll()}).catch(err=>{console.warn(err);cloudReady=false;setNet()})}catch(e){console.warn(e);setNet()}}
 function mergeRecords(local,remote){let out={};out.accidentTracker=mergeAccidentTracker(local?.accidentTracker,remote?.accidentTracker);out.logRemovedIds=[...new Set([...(remote?.logRemovedIds||[]),...(local?.logRemovedIds||[])])];for(const k of ['behavior','log','program','buffer','tracking','scrapInventory','scrapMoves','executions','execPending','execBehaviors','scrapBudgetResets','paros','tasks','audits','auditAssignments','securityAssistant','maintenanceFindings','customEmployees']){const map=new Map();for(const item of [...(Array.isArray(remote?.[k])?remote[k]:[]),...(Array.isArray(local?.[k])?local[k]:[])])if(item&&item.id)map.set(item.id,item);out[k]=[...map.values()]}out.log=out.log.filter(x=>!out.logRemovedIds.includes(x.id));out.scrapRemovedIds=[...new Set([...(remote?.scrapRemovedIds||[]),...(local?.scrapRemovedIds||[])])];out.scrapInventory=out.scrapInventory.filter(x=>!out.scrapRemovedIds.includes(x.id));return out}
