@@ -55,9 +55,9 @@ header .brand{gap:12px}
 <button class="tile" data-page="history"><span class="ico">🗂️</span><b>Historial</b><small>Consulta de registros</small></button><button class="tile" data-page="scrap"><span class="ico">♻️</span><b>Calculadora de Scrap</b><small>Presupuesto semanal y disposición</small></button><button class="tile" data-page="execution"><span class="ico">🦺</span><b>Ejecución de Técnicos</b><small>Inspección diaria e historial individual</small></button><button class="tile" data-page="maintenance"><span class="ico">🛠️</span><b>Control de mantenimiento</b><small>Recorridos y hallazgos individuales</small></button><button class="tile" data-page="audits"><span class="ico">📝</span><b>Auditorías 5S y Ambiental</b><small>Asignación diaria y evaluación</small></button><button class="tile" data-page="employees"><span class="ico">👷</span><b>Empleados</b><small>Catálogo y PX</small></button><button class="tile" data-page="paros"><span class="ico">⏱️</span><b>Paros</b><small>Registro y duración de paros</small></button><button class="tile" data-page="agenda"><span class="ico">🗓️</span><b>Agenda y actividades</b><small>Tareas futuras y recordatorios</small></button><button class="tile" data-page="reports"><span class="ico">📑</span><b>Generador de reportes</b><small>Combina módulos en PDF o Excel</small></button><button class="tile" data-page="accidents"><span class="ico">🦺</span><b>Días sin accidentes · EFICIENTES</b><small>Contador y registro de lesiones</small></button><button class="tile" data-page="securityAssistant"><span class="ico">🤖</span><b>Asistente inteligente de seguridad</b><small>Análisis de riesgos y acciones recomendadas</small></button>
 </div><div class="panel"><h2>Sincronización</h2><div class="row"><div class="stat"><strong id="localcount">0</strong><span class="muted">Registros en este dispositivo</span></div><div class="stat"><strong id="cloudstate">Pendiente</strong><span class="muted">Estado de nube</span><span id="clouderror" class="muted" style="font-size:12px;display:block;overflow-wrap:anywhere"></span><button class="btn ghost" id="retryCloud" type="button">Reintentar conexión</button></div></div><div class="syncbox"><div class="field"><label>Código de espacio compartido</label><input id="room" value="EDWWORK-ENSAMBLE" autocomplete="off"></div><div class="row"><button class="btn" id="saveRoom">Guardar espacio</button><button class="btn ghost" id="exportData" type="button">Descargar respaldo</button><label class="btn ghost" for="importData">Restaurar respaldo</label><input id="importData" type="file" accept="application/json,.json" hidden></div><p class="muted">Los registros se guardan primero en este dispositivo. La sincronización en la nube requiere que Firebase esté habilitado y sus reglas estén configuradas de forma segura.</p></div></div></section>
 <section id="workspace" class="hidden"><button class="btn ghost back" id="back" type="button" onclick="event.preventDefault();document.getElementById('workspace').classList.add('hidden');document.getElementById('home').classList.remove('hidden');document.getElementById('modules').classList.add('hidden');document.getElementById('modules').classList.remove('drawer-visible');document.getElementById('drawerBackdrop').classList.remove('visible');document.body.style.overflow='';window.scrollTo(0,0)">← Regresar al inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg63"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg63"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg65"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg65"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg65"></script>
 <script>
-// EMEG v64: diagnóstico temprano y confirmación de arranque de la aplicación.
+// EMEG v65: corrige referencia a botón inexistente y confirma arranque.
 (function(){
   function show(msg){
     const state=document.getElementById('cloudstate');
@@ -68,8 +68,8 @@ header .brand{gap:12px}
   window.addEventListener('error',function(e){show('Error JavaScript: '+(e.message||'error desconocido')+' · línea '+(e.lineno||'?'));});
   window.addEventListener('unhandledrejection',function(e){const r=e.reason;show('Error no controlado: '+(r&&(r.code||r.message)||String(r||'desconocido')));});
   document.addEventListener('click',function(e){const b=e.target&&e.target.closest?e.target.closest('#retryCloud'):null;if(b)show('El toque llegó al botón. Esperando respuesta de Firebase…');},true);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>show('Diagnóstico v64 cargado; esperando inicio de la aplicación.'));
-  else show('Diagnóstico v64 cargado; esperando inicio de la aplicación.');
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>show('Diagnóstico v65 cargado; esperando inicio de la aplicación.'));
+  else show('Diagnóstico v65 cargado; esperando inicio de la aplicación.');
 })();
 </script>
 <script>
@@ -247,7 +247,7 @@ function openModuleMenu(){const panel=document.getElementById('modules');panel.c
 function closeModuleMenu(){document.getElementById('modules').classList.remove('drawer-visible');document.getElementById('drawerBackdrop').classList.remove('visible');document.body.style.overflow='';}
 document.getElementById('menuToggle').onclick=openModuleMenu;
 document.getElementById('drawerBackdrop').onclick=closeModuleMenu;
-document.getElementById('openModules').onclick=openModuleMenu;
+const openModulesButton=document.getElementById('openModules');if(openModulesButton)openModulesButton.onclick=openModuleMenu;
 document.getElementById('modulesBack').onclick=closeModuleMenu;
 function returnToDashboard(ev){
   if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}
@@ -352,5 +352,5 @@ try{updateStats()}catch(err){console.warn('Error al actualizar indicadores:',err
 try{updateDashboard()}catch(err){console.warn('Error al actualizar dashboard:',err)}
 try{checkTaskReminders();setInterval(checkTaskReminders,60000)}catch(err){console.warn('Error en recordatorios:',err)}
 window.__EMEG_APP_STARTED__=true;
-cloudMessage('Aplicación iniciada. Comprobando conexión con Firebase…','Iniciada');
+cloudMessage('Aplicación iniciada correctamente. Comprobando conexión con Firebase…','Iniciada');
 </script></body></html>
