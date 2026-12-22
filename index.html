@@ -33,10 +33,31 @@
 header .brand{gap:12px}
 @media(min-width:700px){#modules{width:350px}}
 
+
+/* EMEG visual refresh: welcome animation and polished dashboard surfaces */
+:root{--green:#123d25;--green2:#24713a;--yellow:#f3c928;--bg:#f1f4f0;--ink:#17251b;--muted:#667369;--line:#d9e2d9}
+body{background:linear-gradient(180deg,#eaf0e9 0,#f5f7f4 230px);}
+header{background:linear-gradient(115deg,#0d321d,#18552d 72%,#0e3d22);border-bottom:3px solid var(--yellow)}
+.hero{background:linear-gradient(120deg,#103d24,#28713a);box-shadow:0 10px 24px #153d2420;border:1px solid #ffffff20}
+.panel{box-shadow:0 5px 18px #183a1d0b;border-color:#e0e7df}
+.dash-card,.tile{border-radius:17px;box-shadow:0 5px 15px #163b1d0d;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.dash-card:hover,.tile:hover{transform:translateY(-2px);box-shadow:0 9px 22px #163b1d18;border-color:#a9c7aa}
+.dash-card strong{color:#176332}
+.welcome-card{position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;margin:0 0 16px;padding:18px 20px;border-radius:19px;color:#fff;background:linear-gradient(112deg,#103b23 0%,#1b6234 68%,#174827 100%);border:1px solid #2c7542;box-shadow:0 10px 24px #123d2524;animation:welcome-in .75s cubic-bezier(.2,.8,.2,1) both}
+.welcome-card:after{content:"";position:absolute;right:-38px;top:-72px;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06;pointer-events:none}
+.welcome-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--yellow);color:#173d23;font-size:24px;font-weight:900;animation:welcome-spark 1.2s ease .25s both}
+.welcome-copy{position:relative;z-index:1;min-width:0}.welcome-kicker{font-size:10px;letter-spacing:1.7px;font-weight:800;color:#f5d84f}.welcome-copy h2{font-size:clamp(17px,3vw,23px);line-height:1.2;margin:5px 0 5px;color:#fff}.welcome-copy p{font-size:12px;margin:0;color:#d9e9dc}.welcome-deer{position:relative;z-index:1;margin-left:auto;font-size:42px;opacity:.92;animation:welcome-float 3s ease-in-out 1s infinite}
+@keyframes welcome-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes welcome-spark{0%{transform:scale(.65) rotate(-18deg);opacity:0}65%{transform:scale(1.12) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes welcome-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.welcome-card,.welcome-mark,.welcome-deer,.dash-card,.tile{animation:none!important;transition:none!important}}
+@media(max-width:480px){.welcome-card{padding:15px 14px;gap:10px}.welcome-mark{width:36px;height:36px;flex-basis:36px}.welcome-deer{font-size:32px}.welcome-copy h2{font-size:17px}}
+
 </style>
 </head><body>
 <header><div class="brand"><button id="menuToggle" type="button" aria-label="Abrir menú">☰</button><img class="emeg-logo" src="emeg-logo.png" alt="EMEG · Gestión Operativa de Ensamble"><div class="status"><span class="dot" id="netdot"></span><span id="netlabel">Modo local</span></div></div></header><div id="drawerBackdrop"></div>
 <main><section id="home"><div class="hero"><h2>Centro de control</h2><p>Producción · Seguridad · Seguimiento</p></div>
+<div class="welcome-card" role="status" aria-live="polite"><div class="welcome-mark" aria-hidden="true">✦</div><div class="welcome-copy"><span class="welcome-kicker">EMEG · ENSAMBLE</span><h2>¡Hola, Comisionado de Seguridad John Deere!</h2><p>Bienvenido a tu centro de gestión operativa.</p></div><div class="welcome-deer" aria-hidden="true">🦌</div></div>
 <div class="panel" style="margin-top:0"><h2>Dashboard general</h2><p class="muted">Resumen actualizado con los registros de tus módulos.</p><div class="dash-grid">
 <div class="dash-card" data-page="log"><span>Producción de hoy</span><strong id="dashProduction">0 / 65</strong><small id="dashProductionNote">Sin registro de hoy</small><div class="dash-progress"><i id="dashProductionBar" style="width:0%"></i></div></div>
 <div class="dash-card" data-page="buffer"><span>Máquinas en buffer</span><strong id="dashBuffer">0</strong><small>Unidades registradas</small></div>
