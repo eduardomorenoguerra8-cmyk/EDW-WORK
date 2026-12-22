@@ -62,10 +62,45 @@ th{background:#f0f5ef;color:#526454;font-weight:800}td,th{border-bottom:1px soli
 @media(max-width:600px){main{padding:15px 12px 36px}.hero{padding:20px 17px;border-radius:17px}.panel{padding:14px;border-radius:16px}.dash-grid{gap:9px}.dash-card{padding:13px 12px;min-height:112px}.tile{min-height:105px;padding:13px}.tile .ico{width:38px;height:38px}.tile b{font-size:14px}.tile small{font-size:10.5px}.brand{gap:9px}.emeg-logo{height:50px;width:min(205px,48vw)}.status{font-size:10px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.tile,.dash-card,button.primary,.btn{transition:none}}
 
+
+/* EMEG v69 — futuristic motion system, applied consistently across modules */
+:root{--fx-glow:rgba(47,221,118,.22);--fx-cyan:#65e7c1;--fx-night:#071b12}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -180px,rgba(30,112,62,.17),transparent 620px),#eef2ed}
+header{isolation:isolate;overflow:hidden}
+header:after{content:"";position:absolute;z-index:-1;left:-35%;top:0;width:35%;height:100%;background:linear-gradient(100deg,transparent,#ffffff16,transparent);transform:skewX(-22deg);animation:headerSweep 8s ease-in-out infinite}
+@keyframes headerSweep{0%,65%{left:-40%}100%{left:130%}}
+.welcome-card{position:relative;display:flex;align-items:center;gap:15px;overflow:hidden;min-height:118px;padding:19px 20px;margin:0 0 16px;border-radius:20px;color:#f4fff6;background:linear-gradient(115deg,#061e12 0%,#0c4225 52%,#17683a 100%);border:1px solid #287d4b;box-shadow:0 12px 30px #092e1c25;animation:welcomeIn .85s cubic-bezier(.2,.8,.2,1) both}
+.welcome-card:before{content:"";position:absolute;inset:-1px;background:linear-gradient(110deg,transparent 20%,#ffffff0d 45%,transparent 65%);transform:translateX(-100%);animation:welcomeShine 5.5s ease-in-out infinite}
+.welcome-card:after{content:"";position:absolute;width:170px;height:170px;right:-45px;top:-80px;border:1px solid #b6f5c52a;border-radius:50%;box-shadow:0 0 0 18px #b6f5c510,0 0 0 38px #b6f5c508;pointer-events:none}
+.welcome-orbit{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid #d8f8df88;border-radius:16px;background:#ffffff12;color:#f6d73d;font-size:27px;box-shadow:0 0 22px #7ef0a52b;animation:orbitFloat 3.2s ease-in-out infinite}
+.welcome-copy{position:relative;z-index:1;min-width:0}.welcome-copy small{font-size:9px;letter-spacing:2px;font-weight:850;color:#b5e8c1}.welcome-copy h2{font-size:clamp(17px,3.4vw,23px);line-height:1.2;margin:5px 0 5px;color:#fff}.welcome-copy p{margin:0;color:#d5ebda;font-size:12px}.welcome-signal{margin-left:auto;align-self:flex-start;white-space:nowrap;font-size:9px;font-weight:850;letter-spacing:.7px;color:#d8fbe0;border:1px solid #7ee49b55;background:#ffffff0c;border-radius:30px;padding:7px 9px}.welcome-signal i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6cf29b;margin-right:5px;box-shadow:0 0 10px #6cf29b;animation:signalPulse 1.7s infinite}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes welcomeShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(120%)}}@keyframes orbitFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}@keyframes signalPulse{0%,100%{opacity:1;box-shadow:0 0 3px #6cf29b}50%{opacity:.55;box-shadow:0 0 13px #6cf29b}}
+/* All module surfaces animate when they enter; controls stay responsive */
+main .panel,main .chart-panel,main .stat,main .accident-counter,main .syncbox{animation:moduleEnter .48s ease both}
+main .panel:nth-of-type(2){animation-delay:.04s}main .panel:nth-of-type(3){animation-delay:.08s}
+.tile,.dash-card,.panel,.chart-panel,.stat,.syncbox,.accident-counter{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,background-color .24s ease}
+.tile:hover,.dash-card:hover,.panel:hover,.chart-panel:hover{transform:translateY(-3px);box-shadow:0 13px 28px #0c39221c;border-color:#8db99a}
+.tile:active,.dash-card:active{transform:scale(.975)}
+.tile .ico{transition:transform .28s ease,box-shadow .28s ease}.tile:hover .ico{transform:translateY(-2px) rotate(-5deg);box-shadow:0 0 0 5px #2a8c4a12}
+button,.btn,.back,#menuToggle{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}button:active,.btn:active{transform:scale(.96)}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:0 0 0 3px #37a86a25,0 0 16px #37a86a18}
+tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{transform:translateX(2px)}
+.progress span,.dash-progress i,.chart-fill{background:linear-gradient(90deg,#23a65b,#72d98b,#f3c928);background-size:200% 100%;animation:progressFlow 3.5s linear infinite}
+@keyframes progressFlow{to{background-position:200% 0}}@keyframes moduleEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* Module content gets a subtle glass/tech accent without changing its data or layout */
+#modules .tile{background:linear-gradient(135deg,#fff,#edf6ed);border-color:#d4e4d5}
+#modules .tile:hover{box-shadow:0 10px 25px #0b3d2022;transform:translateX(4px)}
+#drawerBackdrop{backdrop-filter:blur(5px)}
+.emeg-logo{background:transparent;object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 7px #0004)}
+@media(max-width:520px){.welcome-card{align-items:flex-start;gap:10px;padding:15px 13px;min-height:112px}.welcome-orbit{width:42px;height:42px;flex-basis:42px;border-radius:13px;font-size:22px}.welcome-copy h2{font-size:17px}.welcome-copy p{font-size:11px}.welcome-signal{position:absolute;right:10px;bottom:9px;font-size:8px}.welcome-copy{padding-bottom:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head><body>
-<header><div class="brand"><button id="menuToggle" type="button" aria-label="Abrir menú">☰</button><img class="emeg-logo" src="emeg-logo.png" alt="EMEG · Gestión Operativa de Ensamble"><div class="status"><span class="dot" id="netdot"></span><span id="netlabel">Modo local</span></div></div></header><div id="drawerBackdrop"></div>
+<header><div class="brand"><button id="menuToggle" type="button" aria-label="Abrir menú">☰</button><img class="emeg-logo" src="./emeg-logo.png" alt="EMEG · Gestión Operativa de Ensamble" loading="eager" onerror="this.onerror=null;this.src='./john-deere-logo.png'"><div class="status"><span class="dot" id="netdot"></span><span id="netlabel">Modo local</span></div></div></header><div id="drawerBackdrop"></div>
 <main><section id="home"><div class="hero"><h2>Centro de control</h2><p>Producción · Seguridad · Seguimiento</p></div>
+<div class="welcome-card" role="status"><div class="welcome-orbit"><span>✦</span></div><div class="welcome-copy"><small>BIENVENIDO A EMEG</small><h2>¡Hola, Comisionado de Seguridad John Deere!</h2><p>Tu centro de control de Ensamble está listo.</p></div><div class="welcome-signal"><i></i> SISTEMA ACTIVO</div></div>
 <div class="panel" style="margin-top:0"><h2>Dashboard general</h2><p class="muted">Resumen actualizado con los registros de tus módulos.</p><div class="dash-grid">
 <div class="dash-card" data-page="log"><span>Producción de hoy</span><strong id="dashProduction">0 / 65</strong><small id="dashProductionNote">Sin registro de hoy</small><div class="dash-progress"><i id="dashProductionBar" style="width:0%"></i></div></div>
 <div class="dash-card" data-page="buffer"><span>Máquinas en buffer</span><strong id="dashBuffer">0</strong><small>Unidades registradas</small></div>
