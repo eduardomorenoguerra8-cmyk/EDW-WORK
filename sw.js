@@ -1,4 +1,4 @@
-const CACHE='emeg-shell-v90-auth';
+const CACHE='emeg-shell-v91-localfirst';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./john-deere-logo.png','./emeg-logo.png','./emeg-mascota.png','./emeg-mascota-animada.gif'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);self.skipWaiting()})())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('emeg-shell-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})())});
