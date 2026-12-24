@@ -194,7 +194,7 @@ tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{tran
 <button class="tile" data-page="buffer"><span class="ico">📦</span><b>Buffer</b><small>Existencias por modelo</small></button>
 <button class="tile" data-page="tracking"><span class="ico">🛠️</span><b>Seguimiento</b><small>Pendientes y responsables</small></button>
 <button class="tile" data-page="history"><span class="ico">🗂️</span><b>Historial</b><small>Consulta de registros</small></button><button class="tile" data-page="scrap"><span class="ico">♻️</span><b>Calculadora de Scrap</b><small>Presupuesto semanal y disposición</small></button><button class="tile" data-page="execution"><span class="ico">🦺</span><b>Ejecución de Técnicos</b><small>Inspección diaria e historial individual</small></button><button class="tile" data-page="maintenance"><span class="ico">🛠️</span><b>Control de mantenimiento</b><small>Recorridos y hallazgos individuales</small></button><button class="tile" data-page="audits"><span class="ico">📝</span><b>Auditorías 5S y Ambiental</b><small>Asignación diaria y evaluación</small></button><button class="tile" data-page="employeeFile"><span class="ico">🗂️</span><b>Expediente de técnicos</b><small>Historial individual de seguridad</small></button><button class="tile" data-page="employees"><span class="ico">👷</span><b>Empleados</b><small>Catálogo y PX</small></button><button class="tile" data-page="paros"><span class="ico">⏱️</span><b>Paros</b><small>Registro y duración de paros</small></button><button class="tile" data-page="agenda"><span class="ico">🗓️</span><b>Agenda y actividades</b><small>Tareas futuras y recordatorios</small></button><button class="tile" data-page="reports"><span class="ico">📑</span><b>Generador de reportes</b><small>Combina módulos en PDF o Excel</small></button><button class="tile" data-page="accidents"><span class="ico">🦺</span><b>Días sin accidentes · EFICIENTES</b><small>Contador y registro de lesiones</small></button><button class="tile" data-page="securityAssistant"><span class="ico">🤖</span><b>Asistente inteligente de seguridad</b><small>Análisis de riesgos y acciones recomendadas</small></button>
-</div><div class="panel"><h2>Sincronización</h2><div class="row"><div class="stat"><strong id="localcount">0</strong><span class="muted">Registros en este dispositivo</span></div><div class="stat"><strong id="cloudstate">Pendiente</strong><span class="muted">Estado de nube</span><span id="clouderror" class="muted" style="font-size:12px;display:block;overflow-wrap:anywhere"></span><button class="btn ghost" id="retryCloud" type="button">Reintentar conexión</button></div></div><div class="syncbox"><div class="field"><label>Código de espacio compartido</label><input id="room" value="EDWWORK-ENSAMBLE" autocomplete="off"></div><div class="row"><button class="btn" id="saveRoom">Guardar espacio</button><button class="btn ghost" id="exportData" type="button">Descargar respaldo</button><label class="btn ghost" for="importData">Restaurar respaldo</label><input id="importData" type="file" accept="application/json,.json" hidden></div><p class="muted">Los registros se guardan primero en este dispositivo. La sincronización en la nube requiere que Firebase esté habilitado y sus reglas estén configuradas de forma segura.</p></div></div></section>
+</div><div class="panel"><h2>Sincronización</h2><div class="row"><div class="stat"><strong id="localcount">0</strong><span class="muted">Registros en este dispositivo</span></div><div class="stat"><strong id="cloudstate">Pendiente</strong><span class="muted">Estado de nube</span><span id="clouderror" class="muted" style="font-size:12px;display:block;overflow-wrap:anywhere"></span><button class="btn ghost" id="retryCloud" type="button">Reintentar conexión</button><button class="btn ghost" id="directAuthTest" type="button" style="margin-top:8px">Diagnóstico directo de Firebase</button></div></div><div class="syncbox"><div class="field"><label>Código de espacio compartido</label><input id="room" value="EDWWORK-ENSAMBLE" autocomplete="off"></div><div class="row"><button class="btn" id="saveRoom">Guardar espacio</button><button class="btn ghost" id="exportData" type="button">Descargar respaldo</button><label class="btn ghost" for="importData">Restaurar respaldo</label><input id="importData" type="file" accept="application/json,.json" hidden></div><p class="muted">Los registros se guardan primero en este dispositivo. La sincronización en la nube requiere que Firebase esté habilitado y sus reglas estén configuradas de forma segura.</p></div></div></section>
 <section id="workspace" class="hidden"><button class="btn ghost back" id="back" type="button" onclick="event.preventDefault();document.getElementById('workspace').classList.add('hidden');document.getElementById('home').classList.remove('hidden');document.getElementById('modules').classList.add('hidden');document.getElementById('modules').classList.remove('drawer-visible');document.getElementById('drawerBackdrop').classList.remove('visible');document.body.style.overflow='';window.scrollTo(0,0)">← Regresar al inicio</button><div id="content"></div></section><div class="footer">EDW WORK · Tus registros se guardan en este dispositivo.</div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js?v=emeg65"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js?v=emeg65"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js?v=emeg65"></script>
 
@@ -573,6 +573,40 @@ async function connectCloud(){
     console.warn('EMEG Firebase connection:',err);
   }
 }
+async function directFirebaseAuthDiagnostic(){
+  const btn=document.getElementById('directAuthTest');
+  btn.disabled=true;btn.textContent='Probando Identity Toolkit…';
+  cloudMessage('Prueba directa: enviando solicitud a Identity Toolkit…','Diagnóstico…');
+  const endpoint='https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(firebaseConfig.apiKey);
+  const controller=typeof AbortController!=='undefined'?new AbortController():null;
+  const timer=setTimeout(()=>{if(controller)controller.abort()},20000);
+  try{
+    const response=await fetch(endpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({returnSecureToken:true}),
+      signal:controller?controller.signal:undefined,
+      cache:'no-store'
+    });
+    let payload={};
+    try{payload=await response.json()}catch(_){}
+    const apiError=payload&&payload.error;
+    if(response.ok){
+      cloudMessage('PRUEBA DIRECTA CORRECTA: Identity Toolkit respondió HTTP '+response.status+'. La autenticación REST funciona; el problema está en la integración/SDK de EMEG.','Prueba correcta');
+    }else{
+      const reason=(apiError&&(apiError.message||apiError.status))||('HTTP '+response.status);
+      cloudMessage('PRUEBA DIRECTA FALLIDA: HTTP '+response.status+' · '+reason,'Error Identity Toolkit');
+    }
+  }catch(err){
+    const reason=err&&err.name==='AbortError'?'Tiempo agotado después de 20 segundos':(err&&err.message)||String(err);
+    cloudMessage('PRUEBA DIRECTA SIN RESPUESTA: '+reason+'. Puede ser bloqueo de red, DNS o CORS.','Sin respuesta');
+  }finally{
+    clearTimeout(timer);btn.disabled=false;btn.textContent='Diagnóstico directo de Firebase';
+  }
+}
+document.getElementById('directAuthTest').addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();directFirebaseAuthDiagnostic();
+});
 document.getElementById('retryCloud').addEventListener('click',function(ev){
   ev.preventDefault();ev.stopPropagation();
   cloudMessage('Solicitud recibida. Iniciando una nueva prueba…','Conectando…');
