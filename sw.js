@@ -13,3 +13,5 @@ self.addEventListener('fetch',event=>{
 });
 self.addEventListener('push',event=>{let payload={title:'EMEG · Recordatorio',body:'Tienes una tarea programada.',url:'./'};try{if(event.data)payload={...payload,...event.data.json()}}catch{}event.waitUntil(self.registration.showNotification(payload.title||'EMEG · Recordatorio',{body:payload.body||'Tienes una tarea pendiente.',icon:'./icon-192.png',badge:'./icon-192.png',data:{url:payload.url||'./'},tag:payload.tag||'emeg-task'}))});
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if('focus'in client)return client.focus()}return self.clients.openWindow(event.notification.data?.url||'./')}))});
+
+self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
