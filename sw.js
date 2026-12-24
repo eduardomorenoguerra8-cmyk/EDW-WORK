@@ -1,5 +1,5 @@
-const CACHE='emeg-shell-v84-offline';
-const FIREBASE_CACHE='emeg-firebase-sdk-v84';
+const CACHE='emeg-shell-v85-offline';
+const FIREBASE_CACHE='emeg-firebase-sdk-v85';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./john-deere-logo.png','./emeg-logo.png','./emeg-mascota.png','./emeg-mascota-animada.gif'];
 const FIREBASE_HOSTS=['www.gstatic.com'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);self.skipWaiting()})())});
