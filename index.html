@@ -708,7 +708,27 @@ document.getElementById('saveRoom').addEventListener('click',function(ev){
 function stableEmployeeId(name){const key=normalizeEmployeeName(name);return 'employee-'+key.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function mergeCustomEmployees(localList,remoteList){const map=new Map();for(const item of [...(Array.isArray(remoteList)?remoteList:[]),...(Array.isArray(localList)?localList:[])]){if(!item||!item.name)continue;const key=normalizeEmployeeName(item.name);if(!key)continue;const prior=map.get(key)||{};const merged={...prior,...item,id:item.id||prior.id||stableEmployeeId(item.name)};if(!String(item.px||'').trim()&&String(prior.px||'').trim())merged.px=prior.px;if(!merged.line&&prior.line)merged.line=prior.line;if(!merged.shift&&prior.shift)merged.shift=prior.shift;map.set(key,merged)}return [...map.values()]}
 function mergeRecords(local,remote){let out={};out.accidentTracker=mergeAccidentTracker(local?.accidentTracker,remote?.accidentTracker);out.plantAccidentTracker=mergeAccidentTracker(local?.plantAccidentTracker,remote?.plantAccidentTracker);out.logRemovedIds=[...new Set([...(remote?.logRemovedIds||[]),...(local?.logRemovedIds||[])])];for(const k of ['behavior','log','program','buffer','tracking','scrapInventory','scrapMoves','executions','execPending','execBehaviors','scrapBudgetResets','paros','tasks','audits','auditAssignments','securityAssistant','maintenanceFindings']){const map=new Map();for(const item of [...(Array.isArray(remote?.[k])?remote[k]:[]),...(Array.isArray(local?.[k])?local[k]:[])])if(item&&item.id)map.set(item.id,item);out[k]=[...map.values()]}out.customEmployees=mergeCustomEmployees(local?.customEmployees,remote?.customEmployees);out.log=out.log.filter(x=>!out.logRemovedIds.includes(x.id));out.scrapRemovedIds=[...new Set([...(remote?.scrapRemovedIds||[]),...(local?.scrapRemovedIds||[])])];out.scrapInventory=out.scrapInventory.filter(x=>!out.scrapRemovedIds.includes(x.id));return out}
-function syncAll(){if(!db||!cloudReady)return;db.transaction(current=>mergeRecords(data,current||{}), (error,committed,snapshot)=>{if(error){console.warn('Sync pendiente',error);return}if(committed&&snapshot){remoteApplying=true;data=mergeRecords(data,snapshot.val()||{});ensureExecutionBehaviorsInHistory(data);localStorage.setItem(KEY,JSON.stringify(data));remoteApplying=false;updateStats();updateDashboard()}})}
+let employeeSyncInFlight=false,employeeSyncQueued=false;
+function syncAll(){
+ if(!db||!cloudReady)return;
+ if(employeeSyncInFlight){employeeSyncQueued=true;return;}
+ employeeSyncInFlight=true;
+ db.transaction(current=>mergeRecords(data,current||{}),(error,committed,snapshot)=>{
+  if(error)console.warn('Sync pendiente',error);
+  else if(committed&&snapshot){
+   remoteApplying=true;
+   data=mergeRecords(data,snapshot.val()||{});
+   ensureExecutionBehaviorsInHistory(data);
+   const latest=JSON.stringify(data);
+   try{localStorage.setItem(KEY,latest)}catch(err){console.warn('EMEG LocalStorage:',err)}
+   writeEmegLocal(latest);
+   remoteApplying=false;
+   updateStats();updateDashboard();
+  }
+  employeeSyncInFlight=false;
+  if(employeeSyncQueued){employeeSyncQueued=false;syncAll();}
+ });
+}
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'EDW WORK',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='EDW_WORK_respaldo_'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)};document.getElementById('importData').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const backup=JSON.parse(await file.text());const incoming=backup.data||backup;if(incoming&&!Array.isArray(incoming.paros))incoming.paros=[];if(incoming&&!Array.isArray(incoming.tasks))incoming.tasks=[];if(!incoming||!['behavior','log','program','buffer','tracking','scrapInventory','scrapMoves','executions','execPending','execBehaviors','scrapBudgetResets','paros','tasks'].every(k=>Array.isArray(incoming[k])))throw new Error('Formato inválido');if(!confirm('¿Restaurar este respaldo? Se combinarán sus registros con los actuales.'))return;data=mergeRecords(data,incoming);ensureExecutionBehaviorsInHistory(data);save();alert('Respaldo restaurado y combinado correctamente.')}catch(err){alert('No se pudo restaurar el respaldo: '+err.message)}finally{e.target.value=''}};
 window.addEventListener('online',()=>{setNet();connectCloud()});
 window.addEventListener('offline',()=>{setNet();cloudMessage('Sin conexión a internet.')});
