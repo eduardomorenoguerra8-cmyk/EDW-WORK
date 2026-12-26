@@ -708,21 +708,20 @@ try{setNet();cloudMessage('Iniciando conexión con Firebase…');connectCloud()}
 try{updateStats()}catch(err){console.warn('Error al actualizar indicadores:',err)}
 try{updateDashboard()}catch(err){console.warn('Error al actualizar dashboard:',err)}
 try{checkTaskReminders();setInterval(checkTaskReminders,60000)}catch(err){console.warn('Error en recordatorios:',err)}
-// Bienvenida hablada de EMEG: voz original estilo anime, sin imitar la voz exacta de un actor/personaje.
-(function initEmegWelcomeVoice(){
+// Bienvenida de EMEG: reproduce el audio original adjuntado por el usuario.
+(function initEmegWelcomeAudio(){
  const KEY='emeg_welcome_voice_enabled_v1';
  const btn=document.getElementById('emegGojoGreetingToggle');
  const status=document.getElementById('emegGojoGreetingStatus');
  if(!btn)return;
- const supported=('speechSynthesis'in window)&&('SpeechSynthesisUtterance'in window);
+ const audio=new Audio('./emeg-bienvenida.wav');
+ audio.preload='auto';
  let enabled=localStorage.getItem(KEY)==='1';
- let greetedThisVisit=false;
- const greeting='Hola, comisionado. ¿Listo para poner orden en el ensamble? Vamos a mantener la seguridad bajo control. ¡Cuenta conmigo!';
- function update(){btn.textContent=enabled?'🔊 Saludo activado · Silenciar':'🔊 Activar saludo con voz';if(status)status.textContent=!supported?'Este dispositivo no ofrece voz integrada.':enabled?'Saludo activado. Si el navegador bloquea el inicio automático, se reproducirá al primer toque.':'Voz original estilo anime; no es la voz exacta de Satoru Gojo.'}
- function speak(){if(!supported||!enabled||greetedThisVisit)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(greeting);u.lang='es-MX';u.rate=1.02;u.pitch=.72;u.volume=1;const voices=window.speechSynthesis.getVoices();const latinVoice=voices.find(x=>/^es-(MX|419|US|CO|AR|CL|PE|VE|EC|GT|CR|PA|DO|PR|BO|PY|UY|HN|SV|NI)/i.test(x.lang));const v=latinVoice||voices.find(x=>/^es-MX/i.test(x.lang))||voices.find(x=>/^es-(?!ES)/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{greetedThisVisit=true;if(status)status.textContent='¡Hola, comisionado! Bienvenida en reproducción.'};u.onerror=()=>{if(status)status.textContent='No se pudo reproducir la voz en este dispositivo.'};window.speechSynthesis.speak(u)}catch(e){if(status)status.textContent='No se pudo iniciar la voz en este navegador.'}}
- btn.addEventListener('click',()=>{if(!supported){update();return}enabled=!enabled;localStorage.setItem(KEY,enabled?'1':'0');if(enabled){greetedThisVisit=false;update();speak()}else{window.speechSynthesis.cancel();if(status)status.textContent='Saludo silenciado.';update()}});
- // El autoplay puede estar bloqueado: cuando ya está activado, el primer toque del usuario desbloquea la bienvenida.
- if(enabled){update();const unlock=()=>{speak();if(greetedThisVisit){document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('keydown',unlock,true)}};document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true)}else update();
+ function update(){btn.textContent=enabled?'🔊 Saludo activado · Silenciar':'🔊 Activar saludo con voz';if(status)status.textContent=enabled?'Audio original listo. Pulsa para reproducir o silenciar.':'Reproduce el audio original de bienvenida.'}
+ function play(){if(!enabled)return;audio.currentTime=0;audio.play().then(()=>{if(status)status.textContent='Reproduciendo audio de bienvenida…'}).catch(()=>{if(status)status.textContent='Toca el botón para permitir la reproducción del audio.'})}
+ audio.addEventListener('ended',()=>{if(status)status.textContent='Bienvenida terminada.'});
+ btn.addEventListener('click',()=>{enabled=!enabled;localStorage.setItem(KEY,enabled?'1':'0');if(enabled){update();play()}else{audio.pause();audio.currentTime=0;if(status)status.textContent='Saludo silenciado.';update()}});
+ if(enabled){update();const unlock=()=>{play();document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('keydown',unlock,true)};document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true)}else update();
 })();
 initializeEmegLocalFirst();
 window.__EMEG_APP_STARTED__=true;
