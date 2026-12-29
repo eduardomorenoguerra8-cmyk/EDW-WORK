@@ -204,6 +204,35 @@ tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{tran
 .twin-legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:#0d1c13;border:1px solid #3a5c40;border-radius:10px;padding:10px 12px;margin-top:9px;font-size:11px}.twin-legend span{display:inline-flex;align-items:center;gap:6px}.twin-legend i{width:11px;height:11px;border-radius:50%;display:inline-block}.twin-note{font-size:11px;color:#b9c9ba;margin:8px 2px 0}
 @media(max-width:900px){.twin-layout{grid-template-columns:1fr}.twin-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px}.twin-detail-main{min-width:0}.twin-detail-extra{min-width:0}.twin-floor{min-height:0}}
 @media(max-width:620px){.twin-shell{padding:8px}.twin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.twin-floor{padding:8px;overflow-x:auto}.twin-floor-inner{min-width:650px}.twin-toprow{gap:4px}.twin-lower{grid-template-columns:78px 1fr 1.5fr;gap:5px;min-height:285px}.twin-station{font-size:9px;min-height:50px}.twin-casamiento{min-height:115px}.twin-car-area{min-height:220px;padding:6px}.twin-testers .twin-station{font-size:9px;min-height:70px}.twin-detail{display:block}.twin-actions{grid-template-columns:1fr 1fr}}
+
+/* EMEG v128 · Gemelo Digital Premium */
+.twin-shell{background:radial-gradient(ellipse at 50% 0%,#143c24 0%,#07130d 54%,#050b08 100%);border:1px solid #326b42;border-radius:22px;padding:clamp(10px,1.6vw,18px);box-shadow:0 18px 55px #0007,inset 0 1px #ffffff12}
+.twin-head{padding:5px 4px 16px;align-items:center}
+.twin-brand{font-size:clamp(22px,3.2vw,32px);letter-spacing:.2px;text-transform:uppercase}
+.twin-brand:before{content:'◈';display:inline-grid;place-items:center;color:#f3cf22;border:1px solid #e5c526;border-radius:10px;width:34px;height:34px;margin-right:9px;font-size:21px;vertical-align:middle;box-shadow:0 0 18px #e5c52630}
+.twin-sub{font-size:clamp(11px,1.2vw,14px);letter-spacing:1.4px;text-transform:uppercase;color:#a9c6ae}
+.twin-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.twin-kpi{background:linear-gradient(145deg,#10271a,#09160f);border:1px solid #315b3c;border-radius:14px;padding:12px 13px;box-shadow:inset 0 1px #ffffff0b,0 5px 14px #0003}
+.twin-kpi small{font-size:11px;letter-spacing:.3px}.twin-kpi b{font-size:clamp(22px,2.2vw,29px);text-shadow:0 0 16px #62e37c55}
+.twin-layout{grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:12px;align-items:start}
+.twin-floor{padding:0;min-height:0;overflow:hidden;background:#0a160f;border:1px solid #497654;border-radius:17px;box-shadow:0 12px 30px #0005}
+.twin-floor:before{display:none}
+.twin-floor-inner{padding:12px;background:linear-gradient(180deg,#0c1b12,#08120c)}
+.twin-map-title{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:linear-gradient(90deg,#123d22,#0b2114);border-color:#3c9b50;box-shadow:0 0 18px #23c65318;font-size:12px;letter-spacing:.7px;text-transform:uppercase}
+.twin-premium-map{position:relative;width:100%;aspect-ratio:16/9;border-radius:13px;overflow:hidden;background:#17251c url('./gemelo-cut-premium-map.jpg') center center/100% 100% no-repeat;border:1px solid #65846b;box-shadow:inset 0 0 0 1px #ffffff18,0 8px 24px #0007;isolation:isolate}
+.twin-premium-map:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0010060a,#00100612);box-shadow:inset 0 0 0 1px #d9ffe01c}
+.twin-hotspot{position:absolute;z-index:2;display:block;padding:0;margin:0;border:2px solid transparent;border-radius:10px;background:#20df5b05;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s;min-width:0;min-height:0}
+.twin-hotspot:focus-visible,.twin-hotspot:hover{outline:none;border-color:#e7ce36;background:#f1d32b12;box-shadow:0 0 0 2px #08130caa,0 0 17px #f4d72b88}
+.twin-hotspot.selected{border-color:#f8dc38;background:#f4d72b12;box-shadow:0 0 0 2px #07140dbb,0 0 20px #f3d32d99}
+.twin-hotspot:before{content:'';position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:#a8b0aa;box-shadow:0 0 10px currentColor;border:1px solid #07130d}
+.twin-hotspot.st-green:before{background:#18e65e;color:#18e65e}.twin-hotspot.st-yellow:before{background:#ffd22f;color:#ffd22f}.twin-hotspot.st-red:before{background:#ff4037;color:#ff4037}.twin-hotspot.st-gray:before{background:#a8b0aa;color:#a8b0aa}
+.twin-hotspot.selected:after{content:attr(aria-label);position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;background:#06150b;color:#fff;border:1px solid #e4c62d;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800;box-shadow:0 4px 14px #0009;pointer-events:none}
+.twin-detail{background:linear-gradient(155deg,#102319,#08130d);border:1px solid #396d46;border-radius:16px;padding:13px;box-shadow:0 10px 26px #0004}
+.twin-detail h3{font-size:21px;letter-spacing:.2px}.twin-detail-photo{height:130px;background:linear-gradient(135deg,#183b25,#0a1a10);border:1px solid #3d7048;box-shadow:inset 0 0 25px #63d77c12;font-size:48px}
+.twin-tabs span{border-color:#355c3e;background:#14291b}.twin-info-row{font-size:12px;padding:9px 2px}.twin-actions button{min-height:40px;transition:transform .15s,filter .15s}.twin-actions button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.twin-legend{background:#0b1b11;border-color:#31583a;margin-top:10px;font-size:11px}.twin-note{line-height:1.5;color:#a9bdac}
+@media(max-width:900px){.twin-layout{grid-template-columns:1fr}.twin-detail{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}.twin-detail-main,.twin-detail-extra{min-width:0}.twin-floor{min-height:0}}
+@media(max-width:620px){.twin-shell{padding:8px;border-radius:16px}.twin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.twin-kpi{padding:10px}.twin-layout{gap:9px}.twin-floor-inner{padding:8px}.twin-premium-map{aspect-ratio:4/3;background-size:100% 100%;border-radius:10px}.twin-detail{display:block;padding:11px}.twin-detail-photo{height:105px}.twin-legend{gap:8px 12px;padding:9px}.twin-hotspot{border-radius:6px}.twin-hotspot:before{width:8px;height:8px;right:3px;top:3px}}
 </style>
 </head><body>
 <header><div class="brand"><button id="menuToggle" type="button" aria-label="Abrir menú">☰</button><img class="emeg-logo" src="./emeg-logo.png" alt="EMEG · Gestión Operativa de Ensamble" loading="eager" onerror="this.onerror=null;this.src='./john-deere-logo.png'"><div class="status"><span class="dot" id="netdot"></span><span id="netlabel">Modo local</span></div></div></header><div id="drawerBackdrop"></div>
@@ -401,15 +430,23 @@ function twinRecords(station){
 }
 function twinStatusLabel(status){return status==='red'?'Riesgo crítico pendiente':status==='yellow'?'Requiere seguimiento':status==='green'?'Con registros · sin hallazgos abiertos':'Sin información'}
 function twinStationButton(station,selected){const r=twinRecords(station.name);return '<button type="button" class="twin-station st-'+r.status+(selected===station.name?' selected':'')+'" data-twin-station="'+esc(station.name)+'"><span>'+esc(station.name)+'</span><i class="twin-dot"></i></button>'}
+function twinHotspot(station,left,top,width,height){
+ const r=twinRecords(station.name);
+ return `<button type="button" class="twin-hotspot st-${r.status}" data-twin-station="${esc(station.name)}" aria-label="${esc(station.name)}" title="${esc(station.name)}" style="left:${left}%;top:${top}%;width:${width}%;height:${height}%"></button>`;
+}
 function digitalTwinPage(){
  const totalAudits=(data.audits||[]).length,totalOpen=(data.maintenanceFindings||[]).filter(x=>!/(terminad|cerrad|completad)/i.test(x.status||'')).length+(data.nearMisses||[]).filter(x=>!/(cerrad|completad)/i.test(x.status||'')).length;
  const totalExec=(data.executions||[]).length;
- return `<div class="twin-shell"><div class="twin-head"><div><div class="twin-brand">🦌 EMEG <span>GEMELO DIGITAL</span></div><div class="twin-sub">LÍNEA CUT · ENSAMBLE · MAPA INTERACTIVO 2D</div></div><span class="pill">Firebase y registros actuales</span></div>
+ const spots=[
+  ['Líneas hidráulicas',10.2,8.5,8.0,20],['Holder',18.8,8.5,7.2,20],['Cilindro inferior',26.4,8.5,8.2,20],['Cilindro superior',34.1,8.5,8.2,20],['Ruteo',42.0,8.5,7.2,20],['Torque',49.5,8.5,7.2,20],['Parking',57.0,8.5,7.5,20],
+  ['Casamiento',1.0,42.0,11.5,24],['USON',68.5,18.0,14.0,22],
+  ['Probadora de fugas 1',49.0,42.0,10.8,24],['Probadora de fugas 2',60.0,42.0,10.8,24],['Probadora de fugas 3',71.0,42.0,10.8,24],['Probadora de fugas 4',82.0,42.0,11.5,24],
+  ['Palletizado',64.0,70.0,18.5,20]
+ ];
+ return `<div class="twin-shell"><div class="twin-head"><div><div class="twin-brand">EMEG <span>GEMELO DIGITAL</span></div><div class="twin-sub">LÍNEA CUT · ENSAMBLE · VISTA INDUSTRIAL INTERACTIVA</div></div><span class="pill">● Datos de EMEG</span></div>
  <div class="twin-kpis"><div class="twin-kpi"><small>Estaciones representadas</small><b>14</b></div><div class="twin-kpi"><small>Auditorías registradas</small><b>${totalAudits}</b></div><div class="twin-kpi"><small>Hallazgos abiertos</small><b>${totalOpen}</b></div><div class="twin-kpi"><small>Evaluaciones técnicas</small><b>${totalExec}</b></div></div>
- <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">📍 DISTRIBUCIÓN DE LA LÍNEA CUT</div><div class="twin-toprow">${TWIN_STATIONS.filter(x=>x.zone==='top').map(x=>twinStationButton(x,'USON')).join('')}</div>
- <div class="twin-lower"><div>${twinStationButton(TWIN_STATIONS.find(x=>x.name==='Casamiento'),'USON')}</div><div class="twin-car-area"><strong>ÁREA DE CARROS</strong><div class="twin-car-racks"><i class="twin-rack"></i><i class="twin-rack"></i><i class="twin-rack"></i><i class="twin-rack"></i></div></div><div class="twin-test-zone"><div class="twin-uson-wrap">${twinStationButton(TWIN_STATIONS.find(x=>x.name==='USON'),'USON')}</div><div class="twin-aisle" aria-label="Pasillo entre USON y probadoras">PASILLO</div><div class="twin-testers">${TWIN_STATIONS.filter(x=>x.zone==='tester').map(x=>twinStationButton(x,'USON')).join('')}</div>${twinStationButton(TWIN_STATIONS.find(x=>x.name==='Palletizado'),'USON')}</div></div>
- <div class="twin-legend"><b>ESTADO:</b><span><i style="background:#21e45b"></i>Con registros</span><span><i style="background:#ffd22f"></i>Seguimiento</span><span><i style="background:#ff4037"></i>Crítico</span><span><i style="background:#a8b0aa"></i>Sin información</span></div><p class="twin-note">La ubicación es una representación inicial basada en tu croquis; las posiciones y distancias se pueden ajustar al plano real. El color se calcula con los registros encontrados, no con datos inventados.</p></div></section>
- <aside class="twin-detail" id="twinDetail"></aside></div></div>`;
+ <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">◈ DISTRIBUCIÓN INDUSTRIAL · LÍNEA CUT</div><div class="twin-premium-map" role="group" aria-label="Mapa interactivo de la línea CUT">${spots.map(([name,l,t,w,h])=>twinHotspot(TWIN_STATIONS.find(x=>x.name===name),l,t,w,h)).join('')}</div>
+ <div class="twin-legend"><b>ESTADO:</b><span><i style="background:#21e45b"></i>Con registros</span><span><i style="background:#ffd22f"></i>Seguimiento</span><span><i style="background:#ff4037"></i>Crítico</span><span><i style="background:#a8b0aa"></i>Sin información</span></div><p class="twin-note">Selecciona cualquier estación para consultar sus registros disponibles. La imagen es una representación visual de referencia; los estados y el panel se alimentan de los datos existentes en EMEG.</p></div></section><aside class="twin-detail" id="twinDetail"></aside></div></div>`;
 }
 function renderTwinDetail(station){
  const host=document.getElementById('twinDetail');if(!host)return;

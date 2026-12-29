@@ -1,5 +1,5 @@
-const CACHE='emeg-shell-v126-gemelo-digital-cut';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./john-deere-logo.png','./emeg-logo.png','./emeg-mascota.png','./emeg-mascota-animada.gif','./emeg-bienvenida.wav'];
+const CACHE='emeg-shell-v128-gemelo-premium';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./john-deere-logo.png','./emeg-logo.png','./emeg-mascota.png','./emeg-mascota-animada.gif','./emeg-bienvenida.wav','./gemelo-cut-premium-map.jpg'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);self.skipWaiting()})())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('emeg-shell-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})())});
 self.addEventListener('fetch',event=>{
