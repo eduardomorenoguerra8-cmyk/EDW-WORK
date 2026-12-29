@@ -233,6 +233,31 @@ tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{tran
 .twin-legend{background:#0b1b11;border-color:#31583a;margin-top:10px;font-size:11px}.twin-note{line-height:1.5;color:#a9bdac}
 @media(max-width:900px){.twin-layout{grid-template-columns:1fr}.twin-detail{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}.twin-detail-main,.twin-detail-extra{min-width:0}.twin-floor{min-height:0}}
 @media(max-width:620px){.twin-shell{padding:8px;border-radius:16px}.twin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.twin-kpi{padding:10px}.twin-layout{gap:9px}.twin-floor-inner{padding:8px}.twin-premium-map{aspect-ratio:4/3;background-size:100% 100%;border-radius:10px}.twin-detail{display:block;padding:11px}.twin-detail-photo{height:105px}.twin-legend{gap:8px 12px;padding:9px}.twin-hotspot{border-radius:6px}.twin-hotspot:before{width:8px;height:8px;right:3px;top:3px}}
+
+/* EMEG v129 · plano técnico realista y desplazable */
+.twin-shell{background:#101812;border-color:#3b5142;box-shadow:0 10px 28px #0003}
+.twin-brand:before{content:'CUT';font-size:12px;font-weight:900;letter-spacing:.5px;width:40px;height:34px;border-radius:7px;box-shadow:none;background:#e0b92d;color:#18231a;border:1px solid #b18f18}
+.twin-sub{letter-spacing:.7px;text-transform:none;color:#b8c3ba}
+.twin-kpi{background:#17221a;border-color:#45564a;box-shadow:none}
+.twin-kpi b{text-shadow:none}
+.twin-floor{background:#202a23;border-color:#59665d;box-shadow:none;overflow:hidden}
+.twin-floor-inner{padding:12px;background:#202a23}
+.twin-map-title{background:#2b382e;border-color:#647267;box-shadow:none;text-transform:none;letter-spacing:.2px}
+.twin-map-viewport{width:100%;height:clamp(390px,58vw,650px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:grab;border:1px solid #66736a;border-radius:10px;background:#858e88;scrollbar-color:#d0b02b #27332a;scrollbar-width:thin}
+.twin-map-viewport.is-dragging{cursor:grabbing;user-select:none}
+.twin-premium-map{width:1280px;min-width:1280px;height:720px;aspect-ratio:auto;border:0;border-radius:0;background:#9aa49c url('./gemelo-cut-plano.svg') center/100% 100% no-repeat;box-shadow:none;overflow:visible}
+.twin-premium-map:after{display:none}
+.twin-hotspot{border:1px solid transparent;border-radius:5px;background:#1d6b3410}
+.twin-hotspot:before{width:9px;height:9px;right:4px;top:4px}
+.twin-hotspot:hover,.twin-hotspot:focus-visible{background:#f2d23920;border-color:#e0b92d;box-shadow:0 0 0 1px #18231a}
+.twin-hotspot.selected{background:#f2d23920;border:2px solid #e0b92d;box-shadow:0 0 0 1px #18231a}
+.twin-hotspot.selected:after{z-index:5}
+.twin-map-help{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 1px 0;color:#c4cec5;font-size:11px}
+.twin-map-help strong{color:#f0d15a}
+.twin-legend{background:#17221a;border-color:#45564a}
+.twin-detail{background:#17221a;border-color:#45564a;box-shadow:none}
+.twin-detail-photo{background:#26332a;border-color:#5a695e;box-shadow:none}
+@media(max-width:620px){.twin-shell{padding:8px}.twin-floor-inner{padding:8px}.twin-map-viewport{height:440px}.twin-premium-map{width:1280px;min-width:1280px;height:720px}.twin-detail{display:block}}
 </style>
 </head><body>
 <header><div class="brand"><button id="menuToggle" type="button" aria-label="Abrir menú">☰</button><img class="emeg-logo" src="./emeg-logo.png" alt="EMEG · Gestión Operativa de Ensamble" loading="eager" onerror="this.onerror=null;this.src='./john-deere-logo.png'"><div class="status"><span class="dot" id="netdot"></span><span id="netlabel">Modo local</span></div></div></header><div id="drawerBackdrop"></div>
@@ -438,15 +463,15 @@ function digitalTwinPage(){
  const totalAudits=(data.audits||[]).length,totalOpen=(data.maintenanceFindings||[]).filter(x=>!/(terminad|cerrad|completad)/i.test(x.status||'')).length+(data.nearMisses||[]).filter(x=>!/(cerrad|completad)/i.test(x.status||'')).length;
  const totalExec=(data.executions||[]).length;
  const spots=[
-  ['Líneas hidráulicas',10.2,8.5,8.0,20],['Holder',18.8,8.5,7.2,20],['Cilindro inferior',26.4,8.5,8.2,20],['Cilindro superior',34.1,8.5,8.2,20],['Ruteo',42.0,8.5,7.2,20],['Torque',49.5,8.5,7.2,20],['Parking',57.0,8.5,7.5,20],
-  ['Casamiento',1.0,42.0,11.5,24],['USON',68.5,18.0,14.0,22],
-  ['Probadora de fugas 1',49.0,42.0,10.8,24],['Probadora de fugas 2',60.0,42.0,10.8,24],['Probadora de fugas 3',71.0,42.0,10.8,24],['Probadora de fugas 4',82.0,42.0,11.5,24],
-  ['Palletizado',64.0,70.0,18.5,20]
+  ['Líneas hidráulicas',7.0,14.0,11.5,20],['Holder',18.5,14.0,11.5,20],['Cilindro inferior',30.0,14.0,11.5,20],['Cilindro superior',41.5,14.0,11.5,20],['Ruteo',53.0,14.0,11.5,20],['Torque',64.5,14.0,11.5,20],['Parking',76.0,14.0,11.5,20],
+  ['Casamiento',4.0,40.0,12.0,35],['USON',69.0,36.0,22.0,19],
+  ['Probadora de fugas 1',55.5,66.0,11.5,18],['Probadora de fugas 2',67.5,66.0,11.5,18],['Probadora de fugas 3',79.5,66.0,11.5,18],['Probadora de fugas 4',84.5,66.0,11.5,18],
+  ['Palletizado',55.5,83.0,39.0,13]
  ];
  return `<div class="twin-shell"><div class="twin-head"><div><div class="twin-brand">EMEG <span>GEMELO DIGITAL</span></div><div class="twin-sub">LÍNEA CUT · ENSAMBLE · VISTA INDUSTRIAL INTERACTIVA</div></div><span class="pill">● Datos de EMEG</span></div>
  <div class="twin-kpis"><div class="twin-kpi"><small>Estaciones representadas</small><b>14</b></div><div class="twin-kpi"><small>Auditorías registradas</small><b>${totalAudits}</b></div><div class="twin-kpi"><small>Hallazgos abiertos</small><b>${totalOpen}</b></div><div class="twin-kpi"><small>Evaluaciones técnicas</small><b>${totalExec}</b></div></div>
- <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">◈ DISTRIBUCIÓN INDUSTRIAL · LÍNEA CUT</div><div class="twin-premium-map" role="group" aria-label="Mapa interactivo de la línea CUT">${spots.map(([name,l,t,w,h])=>twinHotspot(TWIN_STATIONS.find(x=>x.name===name),l,t,w,h)).join('')}</div>
- <div class="twin-legend"><b>ESTADO:</b><span><i style="background:#21e45b"></i>Con registros</span><span><i style="background:#ffd22f"></i>Seguimiento</span><span><i style="background:#ff4037"></i>Crítico</span><span><i style="background:#a8b0aa"></i>Sin información</span></div><p class="twin-note">Selecciona cualquier estación para consultar sus registros disponibles. La imagen es una representación visual de referencia; los estados y el panel se alimentan de los datos existentes en EMEG.</p></div></section><aside class="twin-detail" id="twinDetail"></aside></div></div>`;
+ <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">PLANO DE PISO · LÍNEA CUT</div><div class="twin-map-viewport" id="twinMapViewport" aria-label="Plano desplazable de la línea CUT"><div class="twin-premium-map" role="group" aria-label="Mapa interactivo de la línea CUT">${spots.map(([name,l,t,w,h])=>twinHotspot(TWIN_STATIONS.find(x=>x.name===name),l,t,w,h)).join('')}</div></div><div class="twin-map-help"><span>↔ <strong>Desliza</strong> para recorrer el plano · En computadora, arrastra con el mouse.</span><span>14 estaciones · Vista de planta</span></div>
+ <div class="twin-legend"><b>ESTADO:</b><span><i style="background:#21e45b"></i>Con registros</span><span><i style="background:#ffd22f"></i>Seguimiento</span><span><i style="background:#ff4037"></i>Crítico</span><span><i style="background:#a8b0aa"></i>Sin información</span></div><p class="twin-note">Selecciona cualquier estación para consultar sus registros disponibles. El plano es una representación esquemática de la distribución CUT; los estados y el panel se alimentan de los datos existentes en EMEG.</p></div></section><aside class="twin-detail" id="twinDetail"></aside></div></div>`;
 }
 function renderTwinDetail(station){
  const host=document.getElementById('twinDetail');if(!host)return;
@@ -460,6 +485,12 @@ function initDigitalTwin(){
  const buttons=[...document.querySelectorAll('[data-twin-station]')];
  const select=station=>{buttons.forEach(b=>b.classList.toggle('selected',b.dataset.twinStation===station));renderTwinDetail(station)};
  buttons.forEach(b=>b.onclick=()=>select(b.dataset.twinStation));
+ const viewport=document.getElementById('twinMapViewport');
+ if(viewport){let down=false,sx=0,sy=0,left=0,top=0,moved=false;
+  viewport.addEventListener('pointerdown',e=>{if(e.target.closest('[data-twin-station]'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;left=viewport.scrollLeft;top=viewport.scrollTop;viewport.classList.add('is-dragging');viewport.setPointerCapture?.(e.pointerId)});
+  viewport.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;viewport.scrollLeft=left-dx;viewport.scrollTop=top-dy});
+  const stop=()=>{down=false;viewport.classList.remove('is-dragging')};viewport.addEventListener('pointerup',stop);viewport.addEventListener('pointercancel',stop);viewport.addEventListener('lostpointercapture',stop);
+ }
  select('USON');
 }
 
