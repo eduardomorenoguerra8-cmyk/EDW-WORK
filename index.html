@@ -234,7 +234,7 @@ tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{tran
 @media(max-width:900px){.twin-layout{grid-template-columns:1fr}.twin-detail{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}.twin-detail-main,.twin-detail-extra{min-width:0}.twin-floor{min-height:0}}
 @media(max-width:620px){.twin-shell{padding:8px;border-radius:16px}.twin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.twin-kpi{padding:10px}.twin-layout{gap:9px}.twin-floor-inner{padding:8px}.twin-premium-map{aspect-ratio:4/3;background-size:100% 100%;border-radius:10px}.twin-detail{display:block;padding:11px}.twin-detail-photo{height:105px}.twin-legend{gap:8px 12px;padding:9px}.twin-hotspot{border-radius:6px}.twin-hotspot:before{width:8px;height:8px;right:3px;top:3px}}
 
-/* EMEG v129 · plano técnico realista y desplazable */
+/* EMEG v130 · desplazamiento táctil corregido */
 .twin-shell{background:#101812;border-color:#3b5142;box-shadow:0 10px 28px #0003}
 .twin-brand:before{content:'CUT';font-size:12px;font-weight:900;letter-spacing:.5px;width:40px;height:34px;border-radius:7px;box-shadow:none;background:#e0b92d;color:#18231a;border:1px solid #b18f18}
 .twin-sub{letter-spacing:.7px;text-transform:none;color:#b8c3ba}
@@ -243,8 +243,13 @@ tbody tr{transition:background .18s ease,transform .18s ease}tbody tr:hover{tran
 .twin-floor{background:#202a23;border-color:#59665d;box-shadow:none;overflow:hidden}
 .twin-floor-inner{padding:12px;background:#202a23}
 .twin-map-title{background:#2b382e;border-color:#647267;box-shadow:none;text-transform:none;letter-spacing:.2px}
-.twin-map-viewport{width:100%;height:clamp(390px,58vw,650px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:grab;border:1px solid #66736a;border-radius:10px;background:#858e88;scrollbar-color:#d0b02b #27332a;scrollbar-width:thin}
-.twin-map-viewport.is-dragging{cursor:grabbing;user-select:none}
+.twin-map-viewport{position:relative;width:100%;height:clamp(390px,58vw,650px);overflow:auto;overscroll-behavior:contain;touch-action:none;-webkit-overflow-scrolling:touch;cursor:grab;border:1px solid #66736a;border-radius:10px;background:#858e88;scrollbar-color:#d0b02b #27332a;scrollbar-width:thin;max-width:100%;contain:layout paint}
+.twin-map-viewport.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.twin-map-viewport::-webkit-scrollbar{width:9px;height:9px}.twin-map-viewport::-webkit-scrollbar-thumb{background:#d0b02b;border-radius:9px}.twin-map-viewport::-webkit-scrollbar-track{background:#27332a}
+.twin-map-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 0}
+.twin-map-controls button{border:1px solid #68786c;background:#26352a;color:#fff;border-radius:8px;padding:8px 11px;font-weight:800;min-width:42px}
+.twin-map-controls button:active{background:#d0b02b;color:#172318}
+.twin-map-controls .twin-map-hint{font-size:11px;color:#c4cec5;margin-left:auto}
 .twin-premium-map{width:1280px;min-width:1280px;height:720px;aspect-ratio:auto;border:0;border-radius:0;background:#9aa49c url('./gemelo-cut-plano.svg') center/100% 100% no-repeat;box-shadow:none;overflow:visible}
 .twin-premium-map:after{display:none}
 .twin-hotspot{border:1px solid transparent;border-radius:5px;background:#1d6b3410}
@@ -470,7 +475,7 @@ function digitalTwinPage(){
  ];
  return `<div class="twin-shell"><div class="twin-head"><div><div class="twin-brand">EMEG <span>GEMELO DIGITAL</span></div><div class="twin-sub">LÍNEA CUT · ENSAMBLE · VISTA INDUSTRIAL INTERACTIVA</div></div><span class="pill">● Datos de EMEG</span></div>
  <div class="twin-kpis"><div class="twin-kpi"><small>Estaciones representadas</small><b>14</b></div><div class="twin-kpi"><small>Auditorías registradas</small><b>${totalAudits}</b></div><div class="twin-kpi"><small>Hallazgos abiertos</small><b>${totalOpen}</b></div><div class="twin-kpi"><small>Evaluaciones técnicas</small><b>${totalExec}</b></div></div>
- <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">PLANO DE PISO · LÍNEA CUT</div><div class="twin-map-viewport" id="twinMapViewport" aria-label="Plano desplazable de la línea CUT"><div class="twin-premium-map" role="group" aria-label="Mapa interactivo de la línea CUT">${spots.map(([name,l,t,w,h])=>twinHotspot(TWIN_STATIONS.find(x=>x.name===name),l,t,w,h)).join('')}</div></div><div class="twin-map-help"><span>↔ <strong>Desliza</strong> para recorrer el plano · En computadora, arrastra con el mouse.</span><span>14 estaciones · Vista de planta</span></div>
+ <div class="twin-layout"><section class="twin-floor"><div class="twin-floor-inner"><div class="twin-map-title">PLANO DE PISO · LÍNEA CUT</div><div class="twin-map-viewport" id="twinMapViewport" aria-label="Plano desplazable de la línea CUT" tabindex="0"><div class="twin-premium-map" role="group" aria-label="Mapa interactivo de la línea CUT">${spots.map(([name,l,t,w,h])=>twinHotspot(TWIN_STATIONS.find(x=>x.name===name),l,t,w,h)).join('')}</div></div><div class="twin-map-controls"><button type="button" data-twin-pan="left" aria-label="Mover a la izquierda">←</button><button type="button" data-twin-pan="right" aria-label="Mover a la derecha">→</button><button type="button" data-twin-pan="up" aria-label="Mover arriba">↑</button><button type="button" data-twin-pan="down" aria-label="Mover abajo">↓</button><button type="button" data-twin-pan="home">Centrar plano</button><span class="twin-map-hint">Arrastra con un dedo · También puedes usar las flechas</span></div><div class="twin-map-help"><span>Explora la distribución completa de CUT en horizontal y vertical.</span><span>14 estaciones · Vista de planta</span></div>
  <div class="twin-legend"><b>ESTADO:</b><span><i style="background:#21e45b"></i>Con registros</span><span><i style="background:#ffd22f"></i>Seguimiento</span><span><i style="background:#ff4037"></i>Crítico</span><span><i style="background:#a8b0aa"></i>Sin información</span></div><p class="twin-note">Selecciona cualquier estación para consultar sus registros disponibles. El plano es una representación esquemática de la distribución CUT; los estados y el panel se alimentan de los datos existentes en EMEG.</p></div></section><aside class="twin-detail" id="twinDetail"></aside></div></div>`;
 }
 function renderTwinDetail(station){
@@ -484,12 +489,50 @@ function renderTwinDetail(station){
 function initDigitalTwin(){
  const buttons=[...document.querySelectorAll('[data-twin-station]')];
  const select=station=>{buttons.forEach(b=>b.classList.toggle('selected',b.dataset.twinStation===station));renderTwinDetail(station)};
- buttons.forEach(b=>b.onclick=()=>select(b.dataset.twinStation));
+ buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.twinStation)));
  const viewport=document.getElementById('twinMapViewport');
- if(viewport){let down=false,sx=0,sy=0,left=0,top=0,moved=false;
-  viewport.addEventListener('pointerdown',e=>{if(e.target.closest('[data-twin-station]'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;left=viewport.scrollLeft;top=viewport.scrollTop;viewport.classList.add('is-dragging');viewport.setPointerCapture?.(e.pointerId)});
-  viewport.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;viewport.scrollLeft=left-dx;viewport.scrollTop=top-dy});
-  const stop=()=>{down=false;viewport.classList.remove('is-dragging')};viewport.addEventListener('pointerup',stop);viewport.addEventListener('pointercancel',stop);viewport.addEventListener('lostpointercapture',stop);
+ if(viewport){
+  let down=false,sx=0,sy=0,left=0,top=0,moved=false,pointerId=null;
+  const stop=e=>{if(!down)return;down=false;viewport.classList.remove('is-dragging');if(pointerId!==null&&viewport.hasPointerCapture?.(pointerId)){try{viewport.releasePointerCapture(pointerId)}catch{}}pointerId=null};
+  viewport.addEventListener('pointerdown',e=>{
+   if(e.target.closest('[data-twin-station]'))return;
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   down=true;moved=false;pointerId=e.pointerId;sx=e.clientX;sy=e.clientY;left=viewport.scrollLeft;top=viewport.scrollTop;
+   viewport.classList.add('is-dragging');
+   try{viewport.setPointerCapture(e.pointerId)}catch{}
+   e.preventDefault();
+  });
+  viewport.addEventListener('pointermove',e=>{
+   if(!down||e.pointerId!==pointerId)return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+   viewport.scrollLeft=left-dx;viewport.scrollTop=top-dy;
+   if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  viewport.addEventListener('pointerup',stop);
+  viewport.addEventListener('pointercancel',stop);
+  viewport.addEventListener('lostpointercapture',()=>{down=false;viewport.classList.remove('is-dragging');pointerId=null});
+  viewport.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  viewport.addEventListener('wheel',e=>{
+   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){viewport.scrollLeft+=e.deltaX}
+   else if(e.shiftKey){viewport.scrollLeft+=e.deltaY}
+   else{viewport.scrollTop+=e.deltaY}
+  },{passive:true});
+  viewport.addEventListener('keydown',e=>{
+   const step=180;
+   if(e.key==='ArrowRight'){viewport.scrollLeft+=step;e.preventDefault()}
+   if(e.key==='ArrowLeft'){viewport.scrollLeft-=step;e.preventDefault()}
+   if(e.key==='ArrowDown'){viewport.scrollTop+=step;e.preventDefault()}
+   if(e.key==='ArrowUp'){viewport.scrollTop-=step;e.preventDefault()}
+  });
+  document.querySelectorAll('[data-twin-pan]').forEach(b=>b.addEventListener('click',()=>{
+   const dir=b.dataset.twinPan,step=Math.max(180,Math.round(viewport.clientWidth*.65));
+   if(dir==='left')viewport.scrollBy({left:-step,behavior:'smooth'});
+   if(dir==='right')viewport.scrollBy({left:step,behavior:'smooth'});
+   if(dir==='up')viewport.scrollBy({top:-step,behavior:'smooth'});
+   if(dir==='down')viewport.scrollBy({top:step,behavior:'smooth'});
+   if(dir==='home')viewport.scrollTo({left:0,top:0,behavior:'smooth'});
+  }));
  }
  select('USON');
 }
