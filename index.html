@@ -653,35 +653,47 @@ function auditHas(t,words){return words.some(w=>t.includes(w))}
 function auditCountGroups(t,groups){return groups.filter(g=>auditHas(t,g)).length}
 function evaluateEnvironmentalAnswer(index,answer){
  const t=normalizeAuditText(answer); if(!t)return {score:0,reason:'No se registró una respuesta.'};
- let hits=0,total=0,reason='';
- const groups=[
-  [['conducir el negocio','cuidar el medio ambiente','medio ambiente','ambiental'],['requerimientos legales','requerimientos corporativos','cumplimiento legal','empresa']],
-  [['energia electrica','aire comprimido','epp','grasa','aceite','trapos','madera','plastico','metal','tapones'],['carton','plastico','baterias','residuo contaminado','tambor','madera','scrap','derrame']],
-  [['contaminacion del aire','aire','suelo','agua','salud','incendio','derrames']],
-  [['mop','hdm','procedimiento','control de torque','kit antiderrames','kit de derrames','contencion'],['segregar','separar residuos','tambos','contenedores','etiquetar','disposicion']],
-  [['ley','legal','norma','reglamento','requisito','residuo peligroso','manejo de residuos']],
-  [['agua','energia','residuos','generacion de residuos','consumo','reducir','ahorrar','recursos']],
-  [['prueba de aire','cabina de prueba','pruebas de aire','uson','sustitucion de aceite','aceite por aire','fugas']]
- ];
+ const has=words=>auditHas(t,words);
+ const count=groups=>auditCountGroups(t,groups);
+ const result=(full,partial,reason)=>({score:full?100:partial?50:0,reason});
+ if(index===0){
+  const policy=has(['conducir el negocio','cuidar el medio ambiente','proteccion del medio ambiente','cuidado del medio ambiente']);
+  const compliance=has(['requerimientos legales','requisitos legales','requerimientos corporativos','requisitos corporativos','cumplimiento legal','cumplir la ley']);
+  return result(policy&&compliance,policy||compliance,'Se espera explicar que el negocio se conduce cuidando el medio ambiente y cumpliendo los requerimientos legales y corporativos.');
+ }
  if(index===1){
   const ins=['energia electrica','aire comprimido','epp','grasa','aceite','trapos','madera','plastico','metal','tapones'];
   const outs=['carton','plastico','baterias','residuo contaminado','tambor','madera','scrap','derrame','metal'];
-  const ni=auditCountGroups(t,ins), no=auditCountGroups(t,outs);
-  const full=ni>=2&&no>=2, partial=ni>=1&&no>=1;
-  return {score:full?100:partial?50:0,reason:`Entradas identificadas: ${ni}; salidas identificadas: ${no}. Se requieren al menos 2 de cada una para obtener 100.`};
+  const ni=count(ins),no=count(outs);
+  return result(ni>=2&&no>=2,ni>=1&&no>=1,`Entradas identificadas: ${ni}; salidas identificadas: ${no}. Para obtener 100 se requieren al menos 2 entradas y 2 salidas correctas.`);
  }
- const g=groups[index]||[];
- hits=auditCountGroups(t,g); total=g.length;
- if(index===0){const p=auditHas(t,['conducir el negocio','cuidar el medio ambiente','medio ambiente','ambiental']);const c=auditHas(t,['requerimientos legales','requerimientos corporativos','cumplimiento legal','empresa']);hits=(p?1:0)+(c?1:0);total=2;reason='Se busca mencionar el cuidado del medio ambiente y el cumplimiento de requisitos legales y corporativos.'}
- else if(index===2)reason='Se buscan impactos como contaminación del aire, agua o suelo, afectación a la salud, derrames o incendios.'
- else if(index===3)reason='Se buscan controles de procedimiento (MOP/HDM), kit antiderrames, contención y segregación correcta.'
- else if(index===4)reason='Se busca reconocer que deben cumplirse las leyes, normas y requisitos aplicables, especialmente en el manejo de residuos.'
- else if(index===5)reason='Se busca explicar que los objetivos orientan a cuidar recursos y reducir consumos o residuos; no se evalúan cifras.'
- else if(index===6)reason='Se busca identificar el proyecto de sustitución de pruebas con aceite por pruebas de aire y la mejora ambiental que pretende.'
- const score=hits>=total?100:hits>0?50:0;
- return {score,reason};
+ if(index===2){
+  const impacts=['contaminacion del aire','contaminacion del agua','contaminacion del suelo','afectacion a la salud','derrames','incendios','contaminacion'];
+  const n=count(impacts);
+  return result(n>=2,n===1,'Se esperan impactos como contaminación del aire, agua o suelo, afectación a la salud, derrames o incendios.');
+ }
+ if(index===3){
+  const controls=['mop','hdm','procedimiento','control de torque','kit antiderrames','kit de derrames','contencion','segregar','separar residuos','tambos','contenedores','etiquetar','disposicion'];
+  const n=count(controls);
+  return result(n>=2,n===1,'Se buscan controles como MOP/HDM, kit antiderrames, contención y segregación correcta de residuos.');
+ }
+ if(index===4){
+  const legal=has(['ley','legal','norma','reglamento','requisito']);
+  const application=has(['residuos','residuo peligroso','segregar','separar','manejo','disposicion','cumplir','aplicar']);
+  return result(legal&&application,legal||application,'Se espera reconocer que deben cumplirse las leyes, normas y requisitos aplicables, especialmente en el manejo correcto de residuos.');
+ }
+ if(index===5){
+  const resources=has(['agua','energia','recursos']);
+  const reduce=has(['residuos','reducir','ahorrar','consumo','generacion']);
+  return result(resources&&reduce,resources||reduce,'Se busca explicar que los objetivos promueven cuidar recursos y reducir consumos o residuos; no se evalúan cifras.');
+ }
+ if(index===6){
+  const project=has(['uson','prueba de aire','pruebas de aire','cabina de prueba','pruebas de fugas','sustitucion de aceite','aceite por aire']);
+  const benefit=has(['aceite','contaminacion','derrame','residuo','impacto','medio ambiente','eliminar','reducir']);
+  return result(project&&benefit,project||benefit,'Se busca identificar el proyecto de sustitución de pruebas con aceite por pruebas de aire y explicar la mejora ambiental que pretende.');
+ }
+ return {score:0,reason:'No existe un criterio configurado para esta pregunta.'};
 }
-
 const AUDIT_LABELS={fiveS:'Auditoría 5S',environmental:'Auditoría ambiental'};
 function eligibleAuditEmployees(){return allEmployees().filter(x=>x.line&& !['COMISIÓN','COORDINADOR'].includes(x.line));}
 function auditAssignment(type){const today=dateNow();let a=data.auditAssignments.find(x=>x.type===type&&x.date===today);if(a)return a;const people=eligibleAuditEmployees();const already=data.auditAssignments.filter(x=>x.date===today).map(x=>x.name);let pool=people.filter(x=>!already.includes(x.name));if(!pool.length)pool=people;const used=data.auditAssignments.filter(x=>x.type===type).map(x=>x.name);let fresh=pool.filter(x=>!used.includes(x.name));if(!fresh.length)fresh=pool;const person=fresh[Math.floor(Math.random()*fresh.length)]||people[0];a={id:id(),type,date:today,name:person.name,px:person.px||'Sin PX',line:person.line,shift:person.shift};data.auditAssignments.push(a);save();return a;}
